@@ -1,6 +1,5 @@
+%%writefile app.py
 import streamlit as st
-import matplotlib
-matplotlib.use('Agg')  # Ustawienie stabilnego, bezekranowego backendu dla serwerów
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 import random
@@ -65,8 +64,9 @@ def rysuj_pokoj(ax, kolor_scian, skala_choinki):
     ax.add_patch(polka)
 
     # 4. Choinka z uwzględnieniem skalowania
+    # Punkt bazowy zakotwiczenia choinki (środek pnia na dole podłogi)
     cx, cy = -7.0, -6.0
-
+    
     # Pień choinki
     pien_width = 1.0 * skala_choinki
     pien_height = 1.5 * skala_choinki
@@ -76,14 +76,17 @@ def rysuj_pokoj(ax, kolor_scian, skala_choinki):
     # Przesunięcie pionowe gałęzi nad pień
     pien_top = cy + pien_height
 
-    # Definicja trójkątów gałęzi
+    # Definicja trójkątów gałęzi (współrzędne lokalne skalowane i przesuwane)
+    # Dolna warstwa
     dol_coords = [[cx - 2.5 * skala_choinki, pien_top], [cx + 2.5 * skala_choinki, pien_top], [cx, pien_top + 3.0 * skala_choinki]]
     choinka_dol = patches.Polygon(dol_coords, color='#1B5E20', zorder=2)
-
+    
+    # Środkowa warstwa
     srodek_y = pien_top + 1.25 * skala_choinki
     srodek_coords = [[cx - 2.0 * skala_choinki, srodek_y], [cx + 2.0 * skala_choinki, srodek_y], [cx, srodek_y + 3.0 * skala_choinki]]
     choinka_srodek = patches.Polygon(srodek_coords, color='#2E7D32', zorder=2.1)
-
+    
+    # Górna warstwa
     gora_y = pien_top + 2.5 * skala_choinki
     gora_coords = [[cx - 1.2 * skala_choinki, gora_y], [cx + 1.2 * skala_choinki, gora_y], [cx, gora_y + 2.5 * skala_choinki]]
     choinka_gora = patches.Polygon(gora_coords, color='#388E3C', zorder=2.2)
@@ -96,12 +99,13 @@ def rysuj_pokoj(ax, kolor_scian, skala_choinki):
     czubek_y = gora_y + 2.7 * skala_choinki
     ax.plot(cx, czubek_y, '*', color='#FFD700', markersize=18 * skala_choinki, zorder=3)
 
-    # Bombki
+    # Bombki (ich pozycje relatywne względem skali)
     kolory_bombek = ['#FF1744', '#FFEA00', '#2979FF', '#FF9100']
     relatywne_pozycje = [
         (0.0, 1.5), (1.0, 0.5), (-1.0, 0.3), (-0.5, -1.0),
         (0.5, -1.3), (-1.5, -1.8), (1.5, -2.0), (0.0, -2.3)
     ]
+    # Punkt odniesienia dla bombek (mniej więcej środek geometryczny drzewka)
     srodek_drzewka_y = pien_top + 2.5 * skala_choinki
     for i, (rx, ry) in enumerate(relatywne_pozycje):
         bx = cx + rx * skala_choinki
@@ -126,7 +130,7 @@ def generuj_rysunek(kolor_scian, kolor_stroju, skala_choinki):
     ax.add_patch(worek)
     ax.plot([-4.5, -2.5], [-0.5, -0.8], color='#FFD700', linewidth=4, zorder=3)
 
-    # 3. Nogi
+    # 3. Nogi (buty i nogawki)
     nogawka_lewa = patches.Rectangle((-1.5, -7.0), 0.8, 2.0, color=kolor_stroju, zorder=2)
     nogawka_prawa = patches.Rectangle((0.7, -7.0), 0.8, 2.0, color=kolor_stroju, zorder=2)
     ax.add_patch(nogawka_lewa)
@@ -137,11 +141,11 @@ def generuj_rysunek(kolor_scian, kolor_stroju, skala_choinki):
     ax.add_patch(but_lewy)
     ax.add_patch(but_prawy)
 
-    # 4. Korpus
+    # 4. Czerwony strój (korpus)
     brzuch = patches.Ellipse((0, -3), 6, 5, color=kolor_stroju, zorder=2)
     ax.add_patch(brzuch)
 
-    # Pas
+    # Pas Mikołaja
     pas = patches.Rectangle((-2.9, -3.3), 5.8, 0.6, color='black', zorder=3)
     ax.add_patch(pas)
     klamra = patches.Rectangle((-0.5, -3.4), 1.0, 0.8, fill=False, edgecolor='#FFD700', linewidth=3, zorder=4)
@@ -173,7 +177,7 @@ def generuj_rysunek(kolor_scian, kolor_stroju, skala_choinki):
     ax.add_patch(nos)
 
     # 7. Broda
-    punkty_brody = [
+    punkty_brody = [ 
         (0, -1), (-0.7, -0.8), (0.7, -0.8),
         (-1.2, -0.3), (1.2, -0.3), (-0.4, -1.4), (0.4, -1.4)
     ]
@@ -196,6 +200,6 @@ def generuj_rysunek(kolor_scian, kolor_stroju, skala_choinki):
     plt.axis('off')
     return fig
 
-# Generowanie i wyświetlanie
+# Generowanie i renderowanie obrazu w Streamlit
 fig = generuj_rysunek(kolor_scian, kolor_stroju, skala_choinki)
 st.pyplot(fig)
